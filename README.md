@@ -41,6 +41,7 @@ docs/plan/
 ```
 
 - Claude stops and asks you if a check fails or can't run, or if the reviewer finds something that must be fixed.
+- When a review passes with minor findings, Claude asks which to fix now, which to save in the backlog and which to drop.
 - Start a new session when a phase closes or after a longer break. Everything Claude needs is in the plan files.
 - Write ideas and bugs in `docs/plan/BACKLOG.md` in your own words. Claude goes through them with you every time you run `/foreman:plan`.
 - Agents run tests through your normal permissions, so a task can stop and wait for your approval. Auto mode or `/fewer-permission-prompts` cuts down on the prompts.
