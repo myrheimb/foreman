@@ -50,20 +50,21 @@ Leave out the `After deploying` list when the command covers every check. Status
 Done: <one line on what changed>.
 Next needs (task M | later tasks): <what that task, or every later task, must know>.
 Assumed: <a choice the plan left open, and the reading the coder took>.
-Unverified: <checks that did not run, and why>.
+Unverified: <"Done when" checks that did not run, and why>.
 Failed: <a check the user ran that failed, and its key error line>.
 Review failed: <each must-fix finding: what is wrong at path:line, fixed when check>.
+Reopened: <each fix the user chose after a passed review: what is wrong at path:line, fixed when check>.
 Amended: <follow-up tweaks the user asked for after the task>.
 User did: <a manual step the user reports done, such as re-encrypting a secret>.
 Blocked: <what is in the way>.
 ```
 
-Merge lines of one kind into one. Tables, measurements, the coder's Verified lines and its full summary, and the reviewer's reply beyond its must-fix findings go to the user or the commit message, not the log.
+Merge lines of one kind into one. Tables, measurements, the coder's Verified lines and its full summary, and the reviewer's reply beyond its must-fix findings and the fixes the user chose go to the user or the commit message, not the log.
 
 ## Rules
 
 1. Nothing is built for a phase until its status is `approved`, and only the user approves.
-2. One task at a time, each in a fresh context through the `coder` agent, then reviewed in another fresh context by the `reviewer` agent. The main session holds the plan, not the code. The exception is a follow-up tweak the user asks for after a task, such as a visual change from a screenshot, that stays in the files the task touched and adds or changes no test: make it in the main session, log it as `Amended:` under that task, and rewrite the task if its outcome changed. Any other follow-up, such as one that changes behaviour, needs a test or reaches other files, is a new task: propose it as rule 9 says instead of making it.
+2. One task at a time, each in a fresh context through the `coder` agent, then reviewed in another fresh context by the `reviewer` agent. The main session holds the plan, not the code. The exception is a follow-up tweak the user asks for after a task, such as a visual change from a screenshot, that stays in the files the task touched and adds or changes no test: make it in the main session, log it as `Amended:` under that task, and rewrite the task if its outcome changed. Any other follow-up that stays in those files and their tests, such as one that changes behaviour, needs a test or fixes a minor finding, reopens the task: untick it, log every fix in one `Reopened:` line, rewrite the task if its outcome changed, and hand it to a new `coder` and then a new `reviewer`. A follow-up that reaches further is a new task: propose it as rule 9 says instead of making it.
 3. Send long reading (big files, many files, "where is X handled") to the `retriever` agent and keep its answer, not the files.
 4. After each task, add its log entry. Tick it only when every "Done when" check has passed, whether the coder ran it or the user did, and the reviewer passed it. The log is the memory for later tasks and sessions: short and factual. When the user reports a manual step done that a task or log line asked of them, log it as `User did:` under that task, and never ask for it again. When the user reports an `After deploying` check passed, tick it.
 5. A task that needs something outside the phase goal stops and asks the user. The answer goes under Decisions.
@@ -89,7 +90,7 @@ With `Commits: foreman`, commit yourself on the phase's branch, with a message i
   EOF
   ```
 
-- A follow-up tweak to the task whose commit is HEAD is amended into that commit, with the phase file that logs it: the same command with `git commit --amend -F -` and the updated message. Amend only when `git branch -r --contains HEAD` prints nothing. Otherwise the tweak gets its own commit.
+- A follow-up tweak or a reopened task's fix, when that task's commit is HEAD, is amended into that commit, with the phase file that logs it: the same command with `git commit --amend -F -` and the updated message. Amend only when `git branch -r --contains HEAD` prints nothing. Otherwise it gets its own commit.
 - If a hook fails the commit and its only new changes, compared with the earlier `git status --short`, are in this commit's paths, run the same command once more.
 - If the commit still fails, show the key error lines and hand the commit to the user as with `Commits: me`. If the environment caused it, such as signing the sandbox cannot reach or a hook that needs the network, ask whether to switch to `Commits: me`. On yes, change the line in `PLAN.md` and record it under Decisions.
 - Never push, rebase, reset or force, or skip hooks or signing.
